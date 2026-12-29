@@ -15,6 +15,8 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
+ * Form shown to the users who can enrol by themselves.
+ *
  * @package    enrol_profilefield
  * @category   enrol
  * @author     Valery Fremaux <valery.fremaux@gmail.com>
@@ -27,11 +29,24 @@ defined('MOODLE_INTERNAL') || die();
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
 
 require_once($CFG->libdir.'/formslib.php');
 
+/**
+ * Form shown to the users who can enrol by themselves.
+ *
+ * @package    enrol_profilefield
+ * @author     Valery Fremaux <valery.fremaux@gmail.com>
+ * @copyright  2010 Valery Fremaux (valery.fremaux@gmail.com)
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+ */
 class enrol_profilefield_enrol_form extends moodleform {
+    /** @var object the enrol instance */
     protected $instance;
+
+    /** @var bool true if the max number of enrolments is reached */
     protected $toomany = false;
 
     /**
@@ -44,6 +59,10 @@ class enrol_profilefield_enrol_form extends moodleform {
         return $formid;
     }
 
+    /**
+     * Form definition.
+     * @return void
+     */
     public function definition() {
         global $DB, $COURSE;
 
@@ -58,7 +77,7 @@ class enrol_profilefield_enrol_form extends moodleform {
         // Customint5 : enrolment limit.
         if ($instance->customint5 > 0) {
             // Max enrol limit specified.
-            $count = $DB->count_records('user_enrolments', array('enrolid' => $instance->id));
+            $count = $DB->count_records('user_enrolments', ['enrolid' => $instance->id]);
             if ($count >= $instance->customint5) {
 
                 // Bad luck, no more self enrolments here.
@@ -70,7 +89,7 @@ class enrol_profilefield_enrol_form extends moodleform {
 
         // If No autogrouping and group passwords not overriden collect an eventual password to present with the group request.
         // customint3 : Autogrouping
-        // customint4 : Overridegrouppasswords
+        // customint4 : Overridegrouppasswords.
         if ($instance->customint3 == 0 && empty($instance->customint4)) {
 
             $sql = "
@@ -93,22 +112,18 @@ class enrol_profilefield_enrol_form extends moodleform {
                     g.courseid = :courseid
             ";
 
-            $groupchoice = $DB->get_records_sql($sql, array('courseid' => $COURSE->id), 'g.id, g.name', 'name');
+            $groupchoice = $DB->get_records_sql($sql, ['courseid' => $COURSE->id], 'g.id, g.name', 'name');
             if (!empty($groupchoice)) {
 
-                $needspass = false;
-                $groupopts = array();
+                $groupopts = [];
                 foreach ($groupchoice as $groupopt) {
-                    if ($groupdef->enrolmentkey) {
-                        $needspass = true;
-                    }
                     $groupopts[$groupopt->id] = $groupopt->name;
                 }
 
-                $groupoptions = array('' => get_string('none')) + $groupchoice;
-                $mform->addElement('select', 'group', get_string('group'), $groupchoice);
+                $groupoptions = ['' => get_string('none')] + $groupopts;
+                $mform->addElement('select', 'group', get_string('group'), $groupoptions);
 
-                $params = array('id' => $instance->id.'_enrolpassword');
+                $params = ['id' => $instance->id.'_enrolpassword'];
                 $mform->addElement('passwordunmask', 'enrolpassword', get_string('grouppassword', 'enrol_profilefield'), $params);
             }
         }
@@ -124,6 +139,12 @@ class enrol_profilefield_enrol_form extends moodleform {
         $mform->setDefault('instance', $instance->id);
     }
 
+    /**
+     * Form validation.
+     * @param array $data the submitted data
+     * @param array $files the submitted files
+     * @return array the errors, by element name
+     */
     public function validation($data, $files) {
         global $DB;
 
@@ -136,7 +157,7 @@ class enrol_profilefield_enrol_form extends moodleform {
         }
 
         if (!empty($data['enrolpassword'])) {
-            $groups = $DB->get_records('groups', array('courseid' => $instance->courseid), 'id ASC', 'id, enrolmentkey');
+            $groups = $DB->get_records('groups', ['courseid' => $instance->courseid], 'id ASC', 'id, enrolmentkey');
             $found = false;
             foreach ($groups as $group) {
                 if (empty($group->enrolmentkey)) {

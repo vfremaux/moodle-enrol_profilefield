@@ -44,9 +44,12 @@
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
+/**
+ * Main upgrade sequence.
+ * @param int $oldversion
+ * @return bool
+ */
 function xmldb_enrol_profilefield_upgrade($oldversion) {
-    global $CFG;
-
     if ($oldversion < 2019021200) {
         convert_profile_value();
 
@@ -62,11 +65,15 @@ function xmldb_enrol_profilefield_upgrade($oldversion) {
     return true;
 }
 
+/**
+ * Copies the expected profile value from customchar2 to customtext2.
+ * @return void
+ */
 function convert_profile_value() {
     global $DB;
 
     mtrace('Copying customchar2 to customtext2');
-    $params = array('enrol' => 'profilefied');
+    $params = ['enrol' => 'profilefied'];
     $enrols = $DB->get_records('enrol', $params);
 
     if (!empty($enrols)) {
@@ -78,11 +85,15 @@ function convert_profile_value() {
     mtrace('Done.');
 }
 
+/**
+ * Copies the group setting from customint3 to customchar3.
+ * @return void
+ */
 function convert_profile3_value() {
     global $DB;
 
     mtrace('Copying customint3 to customchar3');
-    $params = array('enrol' => 'profilefied');
+    $params = ['enrol' => 'profilefied'];
     $enrols = $DB->get_records('enrol', $params);
 
     if (!empty($enrols)) {

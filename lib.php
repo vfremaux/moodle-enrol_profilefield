@@ -32,48 +32,97 @@ defined('MOODLE_INTERNAL') || die();
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
 
 if (!function_exists('debug_trace')) {
     @include_once($CFG->dirroot.'/local/advancedperfs/debugtools.php');
     if (!function_exists('debug_trace')) {
+        /**
+         * Fake trace function, used when the debugging tools are not installed.
+         * @param string $msg
+         * @param int $tracelevel
+         * @param string $label
+         * @param int $backtracelevel
+         */
         function debug_trace($msg, $tracelevel = 0, $label = '', $backtracelevel = 1) {
             // Fake this function if not existing in the target moodle environment.
-            assert(1);
+            assert(count(func_get_args()) > 0);
         }
         define('TRACE_ERRORS', 1); // Errors should be always traced when trace is on.
         define('TRACE_NOTICE', 3); // Notices are important notices in normal execution.
         define('TRACE_DEBUG', 5); // Debug are debug time notices that should be burried in debug_fine level when debug is ok.
         define('TRACE_DATA', 8); // Data level is when requiring to see data structures content.
-        define('TRACE_DEBUG_FINE', 10); // Debug fine are control points we want to keep when code is refactored and debug needs to be reactivated.
+        // Debug fine are control points we want to keep when code is refactored and debug needs to be reactivated.
+        define('TRACE_DEBUG_FINE', 10);
     }
 }
 
 define('SINGLE_FIELD', 0);
 define('MULTIPLE_FIELDS', 1);
 
+/**
+ * Profile field enrolment plugin implementation.
+ *
+ * @package    enrol_profilefield
+ * @author     Valery Fremaux <valery.fremaux@gmail.com>
+ * @copyright  2012 Valery Fremaux (valery.fremaux@gmail.com)
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
+ */
 class enrol_profilefield_plugin extends enrol_plugin {
 
+    /**
+     * Does this plugin allow manual enrolments?
+     * @param stdClass $instance course enrol instance
+     * @return bool
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+     */
     public function allow_enrol(stdClass $instance) {
         // Users with enrol cap may enrol other users manually.
         return true;
     }
 
+    /**
+     * Does this plugin allow manual unenrolment of all users?
+     * @param stdClass $instance course enrol instance
+     * @return bool
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+     */
     public function allow_unenrol(stdClass $instance) {
         // Users with unenrol cap may unenrol other users manually.
         return true;
     }
 
+    /**
+     * Does this plugin allow manual changes in user_enrolments table?
+     * @param stdClass $instance course enrol instance
+     * @return bool
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+     */
     public function allow_manage(stdClass $instance) {
         // Users with manage cap may tweak period and status.
         return true;
     }
 
+    /**
+     * Does this plugin support some way to user to self enrol?
+     * @param stdClass $instance course enrol instance
+     * @return bool
+     */
     public function show_enrolme_link(stdClass $instance) {
         return ($instance->status == ENROL_INSTANCE_ENABLED);
     }
 
+    /**
+     * Returns optional enrolment information icons.
+     * @param array $instances all enrol instances of this type in one course
+     * @return array of pix_icon
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+     */
     public function get_info_icons(array $instances) {
-        return array(new pix_icon('icon', get_string('pluginname', 'enrol_profilefield'), 'enrol_profilefield'));
+        return [new pix_icon('icon', get_string('pluginname', 'enrol_profilefield'), 'enrol_profilefield')];
     }
 
     /**
@@ -95,12 +144,12 @@ class enrol_profilefield_plugin extends enrol_plugin {
     public function get_newinstance_link($courseid) {
         $context = context_course::instance($courseid, MUST_EXIST);
 
-        if (!has_capability('moodle/course:enrolconfig', $context) or !has_capability('enrol/profilefield:config', $context)) {
+        if (!has_capability('moodle/course:enrolconfig', $context) || !has_capability('enrol/profilefield:config', $context)) {
             return null;
         }
 
         // Multiple instances supported.
-        return new moodle_url('/enrol/profilefield/edit.php', array('courseid' => $courseid));
+        return new moodle_url('/enrol/profilefield/edit.php', ['courseid' => $courseid]);
     }
 
     /**
@@ -119,7 +168,7 @@ class enrol_profilefield_plugin extends enrol_plugin {
 
         $context = context_course::instance($instance->courseid);
         if (has_capability('enrol/profilefield:config', $context)) {
-            $params = array('id' => $instance->id, 'courseid' => $instance->courseid, 'type' => $instance->enrol);
+            $params = ['id' => $instance->id, 'courseid' => $instance->courseid, 'type' => $instance->enrol];
             $managelink = new moodle_url('/enrol/profilefield/edit.php', $params);
             $instancesnode->add($this->get_instance_name($instance), $managelink, navigation_node::TYPE_SETTING);
         }
@@ -138,12 +187,12 @@ class enrol_profilefield_plugin extends enrol_plugin {
         }
         $context = context_course::instance($instance->courseid);
 
-        $icons = array();
+        $icons = [];
 
         if (has_capability('enrol/profilefield:config', $context)) {
-            $params = array('courseid' => $instance->courseid, 'id' => $instance->id);
+            $params = ['courseid' => $instance->courseid, 'id' => $instance->id];
             $editlink = new moodle_url('/enrol/profilefield/edit.php', $params);
-            $icon = new pix_icon('t/edit', get_string('edit'), 'core', array('class' => 'iconsmall'));
+            $icon = new pix_icon('t/edit', get_string('edit'), 'core', ['class' => 'iconsmall']);
             $icons[] = $OUTPUT->action_icon($editlink, $icon);
         }
 
@@ -159,19 +208,19 @@ class enrol_profilefield_plugin extends enrol_plugin {
      * @return array An array of user_enrolment_actions
      */
     public function get_user_enrolment_actions(course_enrolment_manager $manager, $ue) {
-        $actions = array();
+        $actions = [];
         $context = $manager->get_context();
         $instance = $ue->enrolmentinstance;
         $params = $manager->get_moodlepage()->url->params();
         $params['ue'] = $ue->id;
         if ($this->allow_unenrol($instance) && has_capability('enrol/profilefield:unenrol', $context)) {
             $url = new moodle_url('/enrol/unenroluser.php', $params);
-            $attrs = array('class' => 'unenrollink', 'rel' => $ue->id);
+            $attrs = ['class' => 'unenrollink', 'rel' => $ue->id];
             $actions[] = new user_enrolment_action(new pix_icon('t/delete', ''), get_string('unenrol', 'enrol'), $url, $attrs);
         }
         if ($this->allow_manage($instance) && has_capability('enrol/profilefield:manage', $context)) {
             $url = new moodle_url('/enrol/profilefield/editenrolment.php', $params);
-            $attrs = array('class' => 'editenrollink', 'rel' => $ue->id);
+            $attrs = ['class' => 'editenrollink', 'rel' => $ue->id];
             $actions[] = new user_enrolment_action(new pix_icon('t/edit', ''), get_string('edit'), $url, $attrs);
         }
         return $actions;
@@ -183,6 +232,8 @@ class enrol_profilefield_plugin extends enrol_plugin {
      *
      * @param stdClass $instance
      * @return string html text, usually a form in a text box
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(PHPMD.NPathComplexity)
      */
     public function enrol_page_hook(stdClass $instance) {
         global $CFG, $OUTPUT, $USER, $DB;
@@ -192,17 +243,17 @@ class enrol_profilefield_plugin extends enrol_plugin {
             return null;
         }
 
-        if ($DB->record_exists('user_enrolments', array('userid' => $USER->id, 'enrolid' => $instance->id))) {
+        if ($DB->record_exists('user_enrolments', ['userid' => $USER->id, 'enrolid' => $instance->id])) {
             // TODO: maybe we should tell them they are already enrolled, but can not access the course.
             return null;
         }
 
-        if ($instance->enrolstartdate != 0 and $instance->enrolstartdate > time()) {
+        if ($instance->enrolstartdate != 0 && $instance->enrolstartdate > time()) {
             // TODO: inform that we can not enrol yet.
             return null;
         }
 
-        if ($instance->enrolenddate != 0 and $instance->enrolenddate < time()) {
+        if ($instance->enrolenddate != 0 && $instance->enrolenddate < time()) {
             // TODO: inform that enrolment is not possible any more.
             return null;
         }
@@ -222,7 +273,6 @@ class enrol_profilefield_plugin extends enrol_plugin {
 
         if ($instance->id == $instanceid) {
             if ($data = $form->get_data()) {
-                $enrol = enrol_get_plugin('profilefield');
                 $timestart = time();
                 if ($instance->enrolperiod) {
                     $timeend = $timestart + $instance->enrolperiod;
@@ -238,7 +288,7 @@ class enrol_profilefield_plugin extends enrol_plugin {
                 // In addition check also the password for autogrouping by the user.
                 if (!empty($data->enrolpassword)) {
                     // It must be a group enrolment, let's assign group too.
-                    if ($groups = $DB->get_records('groups', array('courseid' => $instance->courseid), 'id', 'id, enrolmentkey')) {
+                    if ($groups = $DB->get_records('groups', ['courseid' => $instance->courseid], 'id', 'id, enrolmentkey')) {
                         foreach ($groups as $group) {
                             if (empty($group->enrolmentkey)) {
                                 continue;
@@ -270,6 +320,10 @@ class enrol_profilefield_plugin extends enrol_plugin {
      * checks all user profile conditions to get in.
      * @param enrolobject $instance
      * @param object $user
+     * @return bool
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(PHPMD.NPathComplexity)
+     * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
      */
     public function check_user_profile_conditions(stdClass $instance, $user = null) {
         global $USER, $DB, $OUTPUT, $CFG;
@@ -287,11 +341,11 @@ class enrol_profilefield_plugin extends enrol_plugin {
             if (preg_match('/^profile_field_(.*)$/', $profilefield, $matches)) {
                 // Case of user custom fields.
 
-                if (!$pfield = $DB->get_record('user_info_field', array('shortname' => $matches[1]))) {
+                if (!$pfield = $DB->get_record('user_info_field', ['shortname' => $matches[1]])) {
                     return false;
                 }
 
-                $params = array('userid' => $user->id, 'fieldid' => $pfield->id);
+                $params = ['userid' => $user->id, 'fieldid' => $pfield->id];
                 $uservalue = $DB->get_field('user_info_data', 'data', $params);
                 if (strpos($profilevalue, 'REGEXP:') === 0) {
                     $profilevalue = trim(preg_replace('/^REGEXP:/', '', $profilevalue));
@@ -328,8 +382,8 @@ class enrol_profilefield_plugin extends enrol_plugin {
                 }
             }
         } else {
-            // customchar1 holds fieldnames and operators expressions
-            // customtext2 holds fieldexpected values, in order
+            // Customchar1 holds fieldnames and operators expressions
+            // customtext2 holds fieldexpected values, in order.
 
             if (empty($instance->customchar1)) {
                 return false;
@@ -341,16 +395,16 @@ class enrol_profilefield_plugin extends enrol_plugin {
 
             // We expect : profile_fields or user attribute names miwed with AND or OR operator.
             $expectsfieldname = true;
-            $datas = array();
-            $operators = array();
-            $fields = array();
+            $datas = [];
+            $operators = [];
+            $fields = [];
             foreach ($parts as $part) {
                 if ($expectsfieldname) {
                     if (preg_match('/^profile_field_/', trim($part))) {
                         $shortname = str_replace('profile_field_', '', $part);
-                        $pfield = $DB->get_record('user_info_field', array('shortname' => $shortname));
+                        $pfield = $DB->get_record('user_info_field', ['shortname' => $shortname]);
                         $fields[] = $part;
-                        $params = array('userid' => $user->id, 'fieldid' => $pfield->id);
+                        $params = ['userid' => $user->id, 'fieldid' => $pfield->id];
                         $datas[] = $DB->get_field('user_info_data', 'data', $params);
                     } else {
                         $attribute = $part;
@@ -359,14 +413,10 @@ class enrol_profilefield_plugin extends enrol_plugin {
                     }
                     $expectsfieldname = false;
                 } else {
-                    if (!in_array($part, array('AND', 'OR'))) {
+                    if (!in_array($part, ['AND', 'OR'])) {
                         throw new moodle_exception('Operator expected must be AND or OR');
                     }
-                    if ($part == 'AND') {
-                        $operators[] = '&&';
-                    } else {
-                        $operators[] = '||';
-                    }
+                    $operators[] = $part;
                     $expectsfieldname = true;
                 }
             }
@@ -377,31 +427,44 @@ class enrol_profilefield_plugin extends enrol_plugin {
                 echo $OUTPUT->notification($msg, 'notifyerror');
             }
 
-            $expression = '$result = ';
-            foreach ($fields as $field) {
-                $data = trim(array_shift($datas));
-                $data = str_replace('"', '&quot;', $data);
-                $expression .= " \"{$data}\" ";
-                $value = trim(array_shift($profilevalues));
-                $value = str_replace('"', '&quot;', $value);
-                $expression .= " == \"{$value}\" ";
-                $operator = array_shift($operators);
-                if ($operator) {
-                    $expression .= " {$operator} ";
-                }
+            if ($expectsfieldname) {
+                // The expression is empty or ends with an operator.
+                return false;
             }
 
             if (($CFG->debug == DEBUG_DEVELOPER) && function_exists('debug_trace')) {
                 debug_trace("Enroling by profie user {$user->id} ");
-                debug_trace($expression);
+                debug_trace($instance->customchar1.' => '.$instance->customtext2);
             }
 
-            eval($expression. ";");
-            return $result;
-
+            return $this->match_profile_values($datas, $profilevalues, $operators);
         }
 
         return false;
+    }
+
+    /**
+     * Compares the user's data with the expected values and combines the results. As in any
+     * logical expression, AND takes precedence over OR.
+     * @param array $datas the user's data, in the order of the fields
+     * @param array $expectedvalues the expected values, in the order of the fields
+     * @param array $operators the AND or OR operators that follow each field
+     * @return bool
+     */
+    private function match_profile_values(array $datas, array $expectedvalues, array $operators) {
+        $matches = true;
+        foreach ($datas as $i => $data) {
+            $matches = $matches && (trim($data ?? '') == trim($expectedvalues[$i] ?? ''));
+            if (($operators[$i] ?? '') == 'OR') {
+                if ($matches) {
+                    return true;
+                }
+                // Start the next group of AND conditions.
+                $matches = true;
+            }
+        }
+
+        return $matches;
     }
 
     /**
@@ -417,11 +480,11 @@ class enrol_profilefield_plugin extends enrol_plugin {
         global $DB;
 
         // Get records of all the active AutoEnrol instances which are set to enrol at login.
-        $params = array('enrol' => 'profilefield', 'status' => 0, 'customint2' => 1);
+        $params = ['enrol' => 'profilefield', 'status' => 0, 'customint2' => 1];
         $instances = $DB->get_records('enrol', $params, null, '*');
 
         // Now get a record of all of the users enrolments.
-        $userenrolments = $DB->get_records('user_enrolments', array('userid' => $user->id), null, '*');
+        $userenrolments = $DB->get_records('user_enrolments', ['userid' => $user->id], null, '*');
 
         // Run through all of the autoenrolment instances and check that the user has been enrolled.
         foreach ($instances as $instance) {
@@ -460,19 +523,19 @@ class enrol_profilefield_plugin extends enrol_plugin {
         global $CFG, $DB;
 
         if ($instance->customchar3 != '') {
-            require_once($CFG->dirroot . '/group/lib.php');
+            require_once($CFG->dirroot.'/group/lib.php');
 
             if (!strpos($instance->customchar3, 'g') === false) {
                 // Pure numeric is an 1,2,3,4 option.
-                $types = array($user->auth, $user->department, $user->institution, $user->lang);
+                $types = [$user->auth, $user->department, $user->institution, $user->lang];
                 $groupname = $types[$instance->customchar3];
 
-                if (!strlen($name)) {
-                    $filtertype = array(get_string('g_none', 'enrol_autoenrol'),
+                if (!strlen($groupname)) {
+                    $filtertype = [get_string('g_none', 'enrol_autoenrol'),
                         get_string('g_auth', 'enrol_profilefield'),
                         get_string('g_dept', 'enrol_profilefield'),
                         get_string('g_inst', 'enrol_profilefield'),
-                        get_string('g_lang', 'enrol_profilefield'));
+                        get_string('g_lang', 'enrol_profilefield')];
 
                     $groupname = get_string('emptyfield', 'enrol_profilefield', $filtertype[$instance->customchar3]);
                 }
@@ -505,7 +568,7 @@ class enrol_profilefield_plugin extends enrol_plugin {
 
         $idnumber = "profilefield|$instance->id|$name";
 
-        $autogrouping = $DB->get_record('groupings', array('name' => '_auto_', 'courseid' => $instance->courseid));
+        $autogrouping = $DB->get_record('groupings', ['name' => '_auto_', 'courseid' => $instance->courseid]);
         if (!$autogrouping) {
             $autogrouping = new stdclass();
             $autogrouping->courseid = $instance->courseid;
@@ -513,7 +576,7 @@ class enrol_profilefield_plugin extends enrol_plugin {
             $autogrouping->id = groups_create_grouping($autogrouping);
         }
 
-        $group = $DB->get_record('groups', array('idnumber' => $idnumber, 'courseid' => $instance->courseid));
+        $group = $DB->get_record('groups', ['idnumber' => $idnumber, 'courseid' => $instance->courseid]);
 
         if (!$group) {
             $group = new stdclass();
@@ -529,13 +592,19 @@ class enrol_profilefield_plugin extends enrol_plugin {
         return $group->id;
     }
 
+    /**
+     * Notifies the managers of the course that a user has enrolled.
+     * @param object $instance the enrol instance
+     * @param object $appliant the enrolled user
+     * @return void
+     */
     public function notify_owners(&$instance, &$appliant) {
         global $DB;
 
-        $course = $DB->get_record('course', array('id' => $instance->courseid), '*', MUST_EXIST);
+        $course = $DB->get_record('course', ['id' => $instance->courseid], '*', MUST_EXIST);
 
         $a = new stdClass();
-        $a->profileurl = new moodle_url('/user/view.php', array('id' => $appliant->id, 'course' => $course->id));
+        $a->profileurl = new moodle_url('/user/view.php', ['id' => $appliant->id, 'course' => $course->id]);
 
         if (trim($instance->customtext1) !== '') {
             $message = $instance->customtext1;
@@ -574,10 +643,10 @@ class enrol_profilefield_plugin extends enrol_plugin {
      * Provides a mapping of script attributes to internal
      * storage attributes
      * @see local_moodlescript handling
-     * @return 
+     * @return
      */
     public function script_attributes($map = true) {
-        $scriptmap = array(
+        $scriptmap = [
             'name' => 'name',
             'status' => 'status',
             'role' => 'roleid',
@@ -592,76 +661,76 @@ class enrol_profilefield_plugin extends enrol_plugin {
             'overridegrouppassword' => 'customint4',
             'maxenrolled' => 'customint5',
             'notificationtext' => 'customtext1',
-        );
+        ];
 
-        $scriptdesc = array(
-            'name' => array(
+        $scriptdesc = [
+            'name' => [
                 'output' => 'name',
                 'required' => 0,
-             ),
-            'status' => array(
+             ],
+            'status' => [
                 'output' => 'status',
                 'required' => 0,
-                'default' => 0
-             ),
-            'role' => array(
+                'default' => 0,
+             ],
+            'role' => [
                 'output' => 'roleid',
                 'required' => 0,
-                'default' => 'hardcoded'
-             ),
-            'period' => array(
+                'default' => 'hardcoded',
+             ],
+            'period' => [
                 'output' => 'period',
                 'required' => 0,
-                'default' => 0
-            ),
-            'start' => array(
+                'default' => 0,
+            ],
+            'start' => [
                 'output' => 'enrolstartdate',
                 'required' => 0,
-            ),
-            'end' => array(
+            ],
+            'end' => [
                 'output' => 'enrolenddate',
                 'required' => 0,
                 'default' => 0,
-            ),
-            'profilefield' => array(
+            ],
+            'profilefield' => [
                 'output' => 'customchar1',
                 'required' => 1,
-            ),
-            'profilevalue' => array(
+            ],
+            'profilevalue' => [
                 'output' => 'customtext2',
-                'required' => 1
-            ),
-            'notifymanagers' => array(
+                'required' => 1,
+            ],
+            'notifymanagers' => [
                 'output' => 'customint1',
                 'required' => 0,
                 'default' => 0,
-            ),
-            'auto' => array(
+            ],
+            'auto' => [
                 'output' => 'customint2',
                 'required' => 0,
                 'default' => 0,
-            ),
-            'autogroup' => array(
+            ],
+            'autogroup' => [
                 'output' => 'customchar3',
                 'required' => 0,
-                'default '=> 0,
-            ),
-            'overridegrouppassword' => array(
+                'default ' => 0,
+            ],
+            'overridegrouppassword' => [
                 'output' => 'customint4',
                 'required' => 0,
                 'default' => 1,
-            ),
-            'maxenrolled' => array(
+            ],
+            'maxenrolled' => [
                 'output' => 'customint5',
                 'required' => 0,
                 'default' => 0,
-            ),
-            'notificationtext' => array(
+            ],
+            'notificationtext' => [
                 'output' => 'customtext1',
                 'required' => 0,
                 'default' => '',
-            ),
-        );
+            ],
+        ];
 
         if ($map) {
             return $scriptmap;
@@ -673,7 +742,7 @@ class enrol_profilefield_plugin extends enrol_plugin {
     /**
      * Checks incoming attributes and give report
      * @see local_moodlescript handling
-     * @return 
+     * @return
      */
     public function script_check($context, &$handler) {
         global $USER, $DB;
@@ -688,7 +757,7 @@ class enrol_profilefield_plugin extends enrol_plugin {
         if (preg_match('/^profile_field_/', $profilefieldname)) {
             debug_trace("Enrol ProfileField Script input check Locating profile field as ".$profilefieldname);
             $fieldname = str_replace('profile_field_', '', $profilefieldname);
-            if (!$DB->get_record('user_info_field', array('shortname' => $fieldname))) {
+            if (!$DB->get_record('user_info_field', ['shortname' => $fieldname])) {
                 $handler->error('Enrol ProfileField Script input check : Unkown user profile attribute '.$fieldname);
             }
         } else {

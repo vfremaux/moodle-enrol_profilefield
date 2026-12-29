@@ -20,6 +20,14 @@ namespace enrol_profilefield\privacy;
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
+/**
+ * Privacy provider: the plugin does not store any personal data.
+ *
+ * @package    enrol_profilefield
+ * @author     Valery Fremaux <valery.fremaux@gmail.com>
+ * @copyright  2018 Valery Fremaux (valery.fremaux@gmail.com)
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class provider implements \core_privacy\local\metadata\null_provider {
     /**
      * Get the language string identifier with the component's language
