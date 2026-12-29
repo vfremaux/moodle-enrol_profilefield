@@ -32,17 +32,18 @@ require_once($CFG->dirroot.'/enrol/profilefield/lib.php');
 
 if ($ADMIN->fulltree) {
 
-    //--- general settings -----------------------------------------------------------------------------------
-    $settings->add(new admin_setting_heading('enrol_profilefield_settings', '', get_string('pluginname_desc', 'enrol_profilefield')));
+    // General settings.
+    $desc = get_string('pluginname_desc', 'enrol_profilefield');
+    $settings->add(new admin_setting_heading('enrol_profilefield_settings', '', $desc));
 
     $key = 'enrol_profilefield/multiplefields';
     $label = get_string('configmultiplefields', 'enrol_profilefield');
     $desc = get_string('configmultiplefields_desc', 'enrol_profilefield');
     $default = 0;
-    $options = array(
+    $options = [
         SINGLE_FIELD => get_string('singlefield', 'enrol_profilefield'),
         MULTIPLE_FIELDS => get_string('multiplefields', 'enrol_profilefield'),
-    );
+    ];
     $settings->add(new admin_setting_configselect($key, $label, $desc, $default, $options));
 
 }

@@ -50,7 +50,7 @@ echo '<input type="submit" name="go" value="test">';
 echo '</form>';
 
 $uid = optional_param('uid', $USER->id, PARAM_INT);
-$user = $DB->get_record('user', array('id' => $uid));
+$user = $DB->get_record('user', ['id' => $uid]);
 
 echo "testing with ".fullname($user);
 

@@ -30,11 +30,26 @@ defined('MOODLE_INTERNAL') || die();
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
 
 require_once($CFG->libdir.'/formslib.php');
 
+/**
+ * Form to add or edit an enrolment instance.
+ *
+ * @package    enrol_profilefield
+ * @author     Valery Fremaux <valery.fremaux@gmail.com>
+ * @copyright  2013 Valery Fremaux (valery.fremaux@gmail.com)
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+ */
 class enrol_profilefield_edit_form extends moodleform {
 
+    /**
+     * Form definition.
+     * @return void
+     * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+     */
     public function definition() {
         global $DB, $COURSE;
 
@@ -52,33 +67,33 @@ class enrol_profilefield_edit_form extends moodleform {
 
         $mform->addElement('header', 'header', get_string('pluginname', 'enrol_profilefield'));
 
-        $mform->addElement('text', 'name', get_string('custominstancename', 'enrol'), array('size' => 32));
+        $mform->addElement('text', 'name', get_string('custominstancename', 'enrol'), ['size' => 32]);
         $mform->setType('name', PARAM_TEXT);
 
-        $options = array(ENROL_INSTANCE_ENABLED  => get_string('yes'),
-                         ENROL_INSTANCE_DISABLED => get_string('no'));
+        $options = [ENROL_INSTANCE_ENABLED  => get_string('yes'),
+                         ENROL_INSTANCE_DISABLED => get_string('no')];
         $mform->addElement('select', 'status', get_string('status', 'enrol_profilefield'), $options);
         $mform->setDefault('status', 1);
 
         // Customint2.
-        $options = array(1  => get_string('yes'),
-                         0 => get_string('no'));
+        $options = [1  => get_string('yes'),
+                         0 => get_string('no')];
         $mform->addElement('select', 'auto', get_string('auto', 'enrol_profilefield'), $options);
         $mform->setDefault('auto', 0);
         $mform->addHelpButton('auto', 'auto', 'enrol_profilefield');
 
-        $userfields = array(
+        $userfields = [
             'country' => get_string('country'),
             'lang' => get_string('language'),
             'institution' => get_string('institution'),
             'department' => get_string('department'),
             'city' => get_string('city'),
-            'idnumber' => get_string('idnumber')
-        );
+            'idnumber' => get_string('idnumber'),
+        ];
 
         // Customchar1.
         if ($config->multiplefields == SINGLE_FIELD) {
-            $userextrafields = $DB->get_records('user_info_field', array());
+            $userextrafields = $DB->get_records('user_info_field', []);
             if ($userextrafields) {
                 foreach ($userextrafields as $uf) {
                     $userfields['profile_field_'.$uf->shortname] = $uf->name;
@@ -86,14 +101,14 @@ class enrol_profilefield_edit_form extends moodleform {
             }
             $mform->addElement('select', 'profilefield', get_string('profilefield', 'enrol_profilefield'), $userfields);
         } else {
-            $allfields = $DB->get_records('user_info_field', array(), 'name', 'shortname, name');
+            $allfields = $DB->get_records('user_info_field', [], 'name', 'shortname, name');
             foreach ($allfields as $f) {
                 $fieldnames[] = 'profile_field_'.$f->shortname;
             }
             $help = implode(', ', $fieldnames);
             $mform->addElement('static', 'profilefieldhelp', get_string('usableprofilefields', 'enrol_profilefield'), $help);
 
-            $mform->addElement('text', 'profilefield', get_string('profilefields', 'enrol_profilefield'), array('size' => 80));
+            $mform->addElement('text', 'profilefield', get_string('profilefields', 'enrol_profilefield'), ['size' => 80]);
             $mform->addHelpButton('profilefield', 'profilefieldmultiple', 'enrol_profilefield');
             $mform->setType('profilefield', PARAM_TEXT);
         }
@@ -104,7 +119,7 @@ class enrol_profilefield_edit_form extends moodleform {
             $mform->addHelpButton('profilevalue', 'profilevalue', 'enrol_profilefield');
             $mform->setType('profilevalue', PARAM_TEXT);
         } else {
-            $mform->addElement('text', 'profilevalue', get_string('profilevalues', 'enrol_profilefield'), array('size' => 80));
+            $mform->addElement('text', 'profilevalue', get_string('profilevalues', 'enrol_profilefield'), ['size' => 80]);
             $mform->addHelpButton('profilevalue', 'profilevaluemultiple', 'enrol_profilefield');
             $mform->setType('profilevalue', PARAM_TEXT);
         }
@@ -114,17 +129,17 @@ class enrol_profilefield_edit_form extends moodleform {
         $mform->addElement('checkbox', 'notifymanagers', get_string('notifymanagers', 'enrol_profilefield'));
 
         // Customtext1.
-        $params = array('cols' => 60, 'rows' => 10);
+        $params = ['cols' => 60, 'rows' => 10];
         $mform->addElement('textarea', 'notificationtext', get_string('notificationtext', 'enrol_profilefield'), $params);
         $mform->setType('notificationtext', PARAM_CLEANHTML);
         $mform->addHelpButton('notificationtext', 'notificationtext', 'enrol_profilefield');
 
         // Customchar3.
-        $fields = array(0 => get_string('g_none', 'enrol_profilefield'),
+        $fields = [0 => get_string('g_none', 'enrol_profilefield'),
                 1 => get_string('g_auth', 'enrol_profilefield'),
                 2 => get_string('g_dept', 'enrol_profilefield'),
                 3 => get_string('g_inst', 'enrol_profilefield'),
-                4 => get_string('g_lang', 'enrol_profilefield'));
+                4 => get_string('g_lang', 'enrol_profilefield')];
 
         $coursegroups = groups_get_all_groups($COURSE->id);
         if (!empty($coursegroups)) {
@@ -138,25 +153,25 @@ class enrol_profilefield_edit_form extends moodleform {
         $mform->addHelpButton('autogroup', 'groupon', 'enrol_profilefield');
         $mform->setDefault('autogroup', 0);
 
-        // Customint 4
+        // Customint 4.
         $mform->addElement('checkbox', 'overridegrouppassword', get_string('overridegrouppassword', 'enrol_profilefield'));
         $mform->addHelpButton('overridegrouppassword', 'overridegrouppassword', 'enrol_profilefield');
         $mform->DisabledIf('overridegrouppassword', 'autogroup', 'eq', 0);
 
-        // Customint 5
-        $mform->addElement('text', 'maxenrolled', get_string('maxenrolled', 'enrol_profilefield'), array('size' => 4));
+        // Customint 5.
+        $mform->addElement('text', 'maxenrolled', get_string('maxenrolled', 'enrol_profilefield'), ['size' => 4]);
         $mform->setType('maxenrolled', PARAM_INT);
 
-        $params = array('optional' => true, 'defaultunit' => 86400);
+        $params = ['optional' => true, 'defaultunit' => 86400];
         $mform->addElement('duration', 'enrolperiod', get_string('enrolperiod', 'enrol_profilefield'), $params);
         $mform->addHelpButton('enrolperiod', 'enrolperiod', 'enrol_profilefield');
 
-        $params = array('optional' => true);
+        $params = ['optional' => true];
         $mform->addElement('date_selector', 'enrolstartdate', get_string('enrolstartdate', 'enrol_profilefield'), $params);
         $mform->setDefault('enrolstartdate', 0);
         $mform->addHelpButton('enrolstartdate', 'enrolstartdate', 'enrol_profilefield');
 
-        $params = array('optional' => true);
+        $params = ['optional' => true];
         $mform->addElement('date_selector', 'enrolenddate', get_string('enrolenddate', 'enrol_profilefield'), $params);
         $mform->setDefault('enrolenddate', 0);
         $mform->addHelpButton('enrolenddate', 'enrolenddate', 'enrol_profilefield');
@@ -164,19 +179,25 @@ class enrol_profilefield_edit_form extends moodleform {
         $this->add_action_buttons(true, (($mode == 'update') ? null : get_string('addinstance', 'enrol')));
     }
 
+    /**
+     * Form validation.
+     * @param array $data the submitted data
+     * @param array $files the submitted files
+     * @return array the errors, by element name
+     */
     public function validation($data, $files) {
 
         $config = get_config('enrol_profilefield');
         $errors = parent::validation($data, $files);
 
         if ($data['status'] == ENROL_INSTANCE_ENABLED) {
-            if (!empty($data['enrolenddate']) and $data['enrolenddate'] < $data['enrolstartdate']) {
+            if (!empty($data['enrolenddate']) && $data['enrolenddate'] < $data['enrolstartdate']) {
                 $errors['enrolenddate'] = get_string('enrolenddaterror', 'enrol_profilefield');
             }
         }
 
         if ($config->multiplefields == MULTIPLE_FIELDS) {
-            $profilefields = preg_match_all('/\bAND|OR\b/', $data['profilefield'], $matches);
+            preg_match_all('/\bAND|OR\b/', $data['profilefield'], $matches);
             $pffs = count($matches[0]) + 1;
             $profilevalues = explode(',', $data['profilevalue']);
             $pfvs = count($profilevalues);

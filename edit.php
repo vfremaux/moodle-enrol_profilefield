@@ -34,7 +34,7 @@ require_once('edit_form.php');
 $courseid = required_param('courseid', PARAM_INT);
 $instanceid = optional_param('id', 0, PARAM_INT); // Enrol instance id.
 
-$course = $DB->get_record('course', array('id' => $courseid), '*');
+$course = $DB->get_record('course', ['id' => $courseid], '*');
 $context = context_course::instance($course->id);
 
 // Security.
@@ -42,11 +42,11 @@ $context = context_course::instance($course->id);
 require_login($course);
 require_capability('enrol/profilefield:config', $context);
 
-$url = new moodle_url('/enrol/profilefield/edit.php', array('courseid' => $course->id, 'id' => $instanceid));
+$url = new moodle_url('/enrol/profilefield/edit.php', ['courseid' => $course->id, 'id' => $instanceid]);
 $PAGE->set_url($url);
 $PAGE->set_pagelayout('admin');
 
-$return = new moodle_url('/enrol/instances.php', array('id' => $course->id));
+$return = new moodle_url('/enrol/instances.php', ['id' => $course->id]);
 if (!enrol_is_enabled('profilefield')) {
     redirect($return);
 }
@@ -54,14 +54,14 @@ if (!enrol_is_enabled('profilefield')) {
 $plugin = enrol_get_plugin('profilefield');
 
 if ($instanceid) {
-    $instance = $DB->get_record('enrol', array('id' => $instanceid), '*');
+    $instance = $DB->get_record('enrol', ['id' => $instanceid], '*');
     $roles = get_default_enrol_roles($context, $instance->roleid);
     $mode = 'update';
 } else {
     require_capability('moodle/course:enrolconfig', $context);
 
     // No instance yet, we have to add new instance.
-    navigation_node::override_active_url(new moodle_url('/enrol/instances.php', array('id' => $course->id)));
+    navigation_node::override_active_url(new moodle_url('/enrol/instances.php', ['id' => $course->id]));
     $instance = new stdClass();
     $instance->id = null;
     $instance->courseid = $course->id;
@@ -78,7 +78,7 @@ if ($instanceid) {
     $mode = 'add';
 }
 
-$mform = new enrol_profilefield_edit_form(null, array($roles, $mode));
+$mform = new enrol_profilefield_edit_form(null, [$roles, $mode]);
 
 if ($mform->is_cancelled()) {
     redirect($return);
@@ -110,7 +110,7 @@ if ($mform->is_cancelled()) {
         }
 
     } else {
-        $fields = array('status' => $data->status,
+        $fields = ['status' => $data->status,
                         'name' => $data->name,
                         'customint1' => @$data->notifymanagers,
                         'customint2' => $data->auto,
@@ -123,8 +123,8 @@ if ($mform->is_cancelled()) {
                         'roleid' => $data->roleid,
                         'enrolperiod' => $data->enrolperiod,
                         'enrolstartdate' => $data->enrolstartdate,
-                        'enrolenddate' => $data->enrolenddate
-        );
+                        'enrolenddate' => $data->enrolenddate,
+        ];
         $plugin->add_instance($course, $fields);
     }
 
@@ -162,7 +162,7 @@ if ($instanceid) {
     $formdata = new StdClass();
     $formdata->id = $instance->id;
     $formdata->courseid = $courseid;
-    $formdata->roleid = $DB->get_field('role', 'id', array('shortname' => 'student'));
+    $formdata->roleid = $DB->get_field('role', 'id', ['shortname' => 'student']);
     $formdata->status = 1;
     $formdata->name = get_string('pluginname', 'enrol_profilefield');
     $mform->set_data($formdata);
